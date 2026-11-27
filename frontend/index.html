@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GestureGuard | Hand Mouse</title>
+<style>
+:root{--bg:#f4f8fc;--card:#fff;--ink:#23364b;--muted:#687b8e;--blue:#3478c8;--pale:#eaf3ff;--line:#dce6f0;--green:#167b58;--red:#b63d45}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#f5f9fd,#edf5ff);font:15px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink);min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:17px max(20px,calc((100% - 1100px)/2));background:#ffffffdf;border-bottom:1px solid var(--line)}.brand{font-size:21px;font-weight:750}.brand span{color:var(--blue)}.muted{color:var(--muted);font-size:13px}
+main{max-width:1100px;margin:30px auto;padding:0 18px}.intro h1{font-size:28px;margin:0 0 5px}.intro p{margin:0 0 22px;color:var(--muted)}.grid{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(340px,1.15fr);gap:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:21px;box-shadow:0 8px 28px #294a6a0a;margin-bottom:18px}h2{font-size:18px;margin:0 0 13px}label{display:block;font-weight:600;font-size:13px;margin:11px 0 5px}input{width:100%;padding:11px;border:1px solid #cbd8e5;border-radius:9px;font:inherit;outline-color:var(--blue)}button,.linkbtn{border:0;border-radius:9px;background:var(--blue);color:white;padding:10px 14px;font-weight:650;cursor:pointer;text-decoration:none;display:inline-block;font-size:14px}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--pale);color:#245a96}.danger{background:#fff0f0;color:var(--red);border:1px solid #f3d0d0}.full{width:100%;margin-top:15px}.hidden{display:none!important}.status{padding:10px 12px;border-radius:9px;background:#f0f6fc;color:#405d78;margin:12px 0;font-size:14px}.ok{background:#e8f8f0;color:var(--green)}.err{background:#fff0f0;color:var(--red)}.steps{display:grid;gap:8px;margin:14px 0}.step{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;color:var(--muted)}.step b{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#edf3fa;color:#48637c}.step.active{border-color:#91bbed;background:#f3f8ff;color:#245a96}.step.done{border-color:#a9dfc7;background:#effaf4;color:var(--green)}.camera{background:#f0f4f8;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:260px;display:grid;place-items:center}.camera img{width:100%;display:block}.placeholder{text-align:center;padding:36px;color:var(--muted)}.emoji{font-size:38px;display:block}.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.tips{display:grid;gap:10px}.tip{display:flex;gap:12px;padding:10px;border:1px solid var(--line);border-radius:10px}.tip .symbol{font-size:23px;width:35px;text-align:center}.tip strong{display:block}.tip small{color:var(--muted)}.topright{display:flex;gap:8px;align-items:center}.pill{border-radius:99px;background:#edf4fb;color:#52708d;padding:4px 8px;font-size:12px}.report{margin-top:12px}.small{font-size:12px;color:var(--muted)}@media(max-width:760px){.grid{grid-template-columns:1fr}header{padding:15px 18px}.intro h1{font-size:24px}}
+</style></head><body>
+<header><div class="brand">Gesture<span>Guard</span></div><div class="topright"><span id="userBadge" class="pill hidden"></span><button id="logoutTop" class="secondary hidden">Log out</button></div></header>
+<main><section class="intro"><h1>Control your computer with hand gestures</h1><p>Log in, complete a fresh random hand challenge, and then use your hand as a mouse.</p></section>
+<div class="grid"><div>
+<section class="card" id="loginCard"><h2>1. Sign in</h2><p class="muted">Sign in to begin your secure hand-verification session.</p>
+<label for="username">Username</label><input id="username" autocomplete="username" value="admin">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter password">
+<button id="loginBtn" class="full">Log in</button><div id="loginMsg" class="status hidden"></div>
+<p class="small">Demo user: <b>admin</b> / <b>ChangeMe123!</b>. Change this password after signing in.</p><p class="small"><a href="/admin">Administrator sign-in</a></p></section>
+<section class="card hidden" id="sessionCard"><h2>2. Random hand verification</h2><p class="muted">The order changes each time you log in. Follow the prompts shown below.</p>
+<div id="steps" class="steps"></div><div id="status" class="status">Start the webcam when ready.</div>
+<div class="controls"><button id="startBtn">Start webcam</button><button id="stopBtn" class="secondary" disabled>Stop camera</button><button id="logoutBtn" class="danger">Log out</button></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:19px 0">
+<h2>Change password</h2><label for="currentPassword">Current password</label><input id="currentPassword" type="password">
+<label for="newPassword">New password (10+ characters)</label><input id="newPassword" type="password">
+<button id="changePasswordBtn" class="secondary" style="margin-top:12px">Update password</button><div id="passwordMsg" class="status hidden"></div>
+<p class="small">For system-wide activity and reports, use the <a href="/admin">administrator portal</a>.</p>
+</section></div>
+<div>
+<section class="card"><h2>Live camera <span id="phase" class="pill">Not connected</span></h2>
+<div class="camera"><div id="placeholder" class="placeholder"><span class="emoji">✋</span>Camera preview appears here<br>inside this webpage.</div><img id="cam" class="hidden" alt="Live webcam preview"></div>
+<div id="gesture" class="status">Current gesture: —</div><p class="small">The webcam is processed locally by the Python backend; no separate OpenCV preview window is needed.</p></section>
+<section class="card"><h2>How to control the mouse</h2><div class="tips">
+<div class="tip"><div class="symbol">☝️</div><div><strong>Move cursor</strong><small>Point with your index finger. Move your hand left/right/up/down.</small></div></div>
+<div class="tip"><div class="symbol">🤏</div><div><strong>Click</strong><small>Bring your thumb tip and index fingertip together to click once.</small></div></div>
+<div class="tip"><div class="symbol">✊</div><div><strong>Pause movement</strong><small>Make a fist to pause the cursor.</small></div></div>
+<div class="tip"><div class="symbol">🖐️</div><div><strong>Resume movement</strong><small>Show an open palm to resume the cursor.</small></div></div>
+</div><p class="small">Keep your hand visible, palm facing the camera, and use steady lighting. Detection can vary with camera angle and individual hand movement.</p></section>
+</div></div></main>
+<script>
+const $=id=>document.getElementById(id);let poller=null,loggedIn=false;
+async function post(url,data={}){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const d=await r.json();if(!r.ok)throw Error(d.message||"Request failed");return d}
+function msg(id,text,kind=""){const el=$(id);el.textContent=text;el.className="status "+kind}
+function camera(on){
+  const cam=$("cam"), placeholder=$("placeholder");
+  cam.classList.toggle("hidden",!on);
+  placeholder.classList.toggle("hidden",on);
+  if(on){
+    cam.onload=()=>{placeholder.classList.add("hidden");};
+    cam.onerror=()=>{
+      cam.classList.add("hidden");
+      placeholder.classList.remove("hidden");
+      placeholder.textContent="Camera stream failed. Check the Flask terminal, then stop and restart the camera.";
+      msg("status","The camera started but the webpage stream failed. Check the Flask terminal.","err");
+    };
+    cam.src="/video_feed?t="+Date.now();
+  }else{
+    cam.onerror=null;cam.onload=null;cam.removeAttribute("src");
+    placeholder.innerHTML='<span class="emoji">✋</span>Camera preview appears here<br>inside this webpage.';
+  }
+}
+function showLoggedIn(username){loggedIn=true;$("loginCard").classList.add("hidden");$("sessionCard").classList.remove("hidden");$("userBadge").textContent=username;$("userBadge").classList.remove("hidden");$("logoutTop").classList.remove("hidden");if(!poller)poller=setInterval(refresh,500)}
+function drawSteps(labels,step,phase){$("steps").innerHTML="";labels.forEach((label,i)=>{const div=document.createElement("div");div.className="step"+(i<step?" done":i===step&&phase==="hand_auth"?" active":"");const b=document.createElement("b");b.textContent=i+1;const span=document.createElement("span");span.textContent=label;div.append(b,span);$("steps").append(div)})}
+$("loginBtn").onclick=async()=>{try{const d=await post("/api/login",{username:$("username").value.trim(),password:$("password").value});showLoggedIn($("username").value.trim());drawSteps(d.challenge.map(x=>x.label),0,"logged_in");msg("status",d.message,"ok")}catch(e){msg("loginMsg",e.message,"err");$("loginMsg").classList.remove("hidden")}};
+$("startBtn").onclick=async()=>{try{$("startBtn").disabled=true;msg("status","Starting webcam…");await post("/api/start");camera(true);$("stopBtn").disabled=false}catch(e){msg("status",e.message,"err");$("startBtn").disabled=false}};
+$("stopBtn").onclick=async()=>{try{await post("/api/stop")}catch(e){}camera(false);$("stopBtn").disabled=true;$("startBtn").disabled=false;msg("status","Camera stopped. Start again for a new challenge.")};
+async function logout(){try{await post("/api/logout")}catch(e){}camera(false);if(poller){clearInterval(poller);poller=null}location.reload()}
+$("logoutBtn").onclick=logout;$("logoutTop").onclick=logout;
+$("changePasswordBtn").onclick=async()=>{try{const d=await post("/api/change-password",{current_password:$("currentPassword").value,new_password:$("newPassword").value});msg("passwordMsg",d.message,"ok");$("currentPassword").value="";$("newPassword").value=""}catch(e){msg("passwordMsg",e.message,"err")} $("passwordMsg").classList.remove("hidden")};
+async function refresh(){try{const r=await fetch("/api/status");if(!r.ok)return;const s=await r.json();$("phase").textContent=s.phase.replaceAll("_"," ");$("gesture").textContent="Current gesture: "+(s.last_gesture||"None");if(s.auth_sequence_labels)drawSteps(s.auth_sequence_labels,s.auth_step,s.phase);if(s.phase==="hand_auth")msg("status",s.message);else if(s.phase==="mouse"){msg("status","Hand verification successful! Opening the hand mouse control page…","ok");setTimeout(()=>{location.href="/mouse"},900)}else if(s.phase==="error"){msg("status",s.error||s.message,"err");$("startBtn").disabled=false}else if(s.phase==="stopped"){$("startBtn").disabled=false}}catch(e){}}
+</script></body></html>
